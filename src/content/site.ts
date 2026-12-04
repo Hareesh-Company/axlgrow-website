@@ -33,7 +33,7 @@ export const site = {
   location: "Dubai, United Arab Emirates",
   city: "Dubai",
   country: "AE",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.axlgrow.com",
   /** Add real profile URLs here; the footer renders only what is listed. */
   socials: [] as { label: string; href: string }[],
 };
