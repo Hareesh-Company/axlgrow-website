@@ -1,26 +1,195 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* ------------------------------------------------------------------
+   AXLGROW design tokens
+   ------------------------------------------------------------------ */
+@theme {
+  --font-display: "Sora Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --color-navy-950: #060e22;
+  --color-navy-900: #0b1a3a;
+  --color-navy-800: #142a5c;
+  --color-navy-700: #1e3a78;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  --color-electric-50: #eef3ff;
+  --color-electric-100: #dde7ff;
+  --color-electric-400: #6a95ff;
+  --color-electric-500: #3d74ff;
+  --color-electric-600: #1f5bff;
+  --color-electric-700: #1747d6;
+
+  --color-violet-400: #9b78ff;
+  --color-violet-500: #7c4dff;
+  --color-cyan-300: #67dcfa;
+  --color-cyan-400: #22c7f5;
+
+  --color-mist-50: #f6f8fb;
+  --color-mist-100: #edf1f6;
+  --color-line: #e2e7ef;
+  --color-ink-700: #2a3346;
+  --color-ink-500: #5b6478;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --animate-rise: rise 0.9s var(--ease-out-expo) both;
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-drift: drift 18s ease-in-out infinite alternate;
+  --animate-dash: dash 1.6s linear infinite;
+  --animate-glide: glide 9s ease-in-out infinite alternate;
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+  @keyframes drift {
+    0% { transform: translate3d(0, 0, 0) scale(1); }
+    100% { transform: translate3d(-6%, 8%, 0) scale(1.12); }
+  }
+  @keyframes dash {
+    to { stroke-dashoffset: -20; }
+  }
+  @keyframes glide {
+    from { stroke-dashoffset: 0; }
+    to { stroke-dashoffset: -260; }
   }
 }
 
+/* Typography scale (fluid, mobile → desktop) */
+@utility text-display {
+  font-size: clamp(2.5rem, 1.55rem + 3.9vw, 4.6rem);
+  line-height: 1.04;
+  letter-spacing: -0.028em;
+}
+@utility text-h2 {
+  font-size: clamp(1.9rem, 1.35rem + 2.2vw, 3rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+@utility text-statement {
+  font-size: clamp(1.6rem, 1.2rem + 1.7vw, 2.6rem);
+  line-height: 1.22;
+  letter-spacing: -0.018em;
+}
+
+@utility text-gradient {
+  background-image: linear-gradient(100deg, #22c7f5 0%, #1f5bff 45%, #7c4dff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@utility bg-brand-gradient {
+  background-image: linear-gradient(110deg, #22c7f5 0%, #1f5bff 45%, #7c4dff 100%);
+}
+@utility bg-grid {
+  background-image:
+    linear-gradient(to right, rgb(11 26 58 / 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(11 26 58 / 0.06) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+@utility bg-grid-light {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.06) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+/* ------------------------------------------------------------------
+   Base
+   ------------------------------------------------------------------ */
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 88px;
+  -webkit-text-size-adjust: 100%;
+}
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: #ffffff;
+  color: var(--color-ink-700);
+  font-family: var(--font-sans);
+  text-rendering: optimizeLegibility;
+}
+::selection {
+  background: var(--color-electric-100);
+  color: var(--color-navy-900);
+}
+:focus-visible {
+  outline: 2px solid var(--color-electric-600);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* Page transitions (React <ViewTransition default="page">) */
+::view-transition-old(.page) {
+  animation: vt-out 180ms ease-in both;
+}
+::view-transition-new(.page) {
+  animation: vt-in 380ms var(--ease-out-expo) both;
+}
+@keyframes vt-out {
+  to { opacity: 0; }
+}
+@keyframes vt-in {
+  from { opacity: 0; transform: translateY(8px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* Animated data-flow connector (IT architecture visual) */
+.flow-line {
+  background-image: linear-gradient(to bottom, rgb(103 220 250 / 0.9) 50%, transparent 50%);
+  background-size: 1px 8px;
+  animation: flow-down 0.9s linear infinite;
+}
+@keyframes flow-down {
+  to { background-position: 0 8px; }
+}
+
+/* Scroll reveal — content stays visible if JavaScript is unavailable */
+.js [data-reveal] {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 0.8s var(--ease-out-expo),
+    transform 0.8s var(--ease-out-expo);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.js [data-reveal].is-visible {
+  opacity: 1;
+  transform: none;
+}
+.js [data-reveal] .line-fill {
+  transform: scaleX(0);
+}
+.js [data-reveal] .line-fill-y {
+  transform: scaleY(0);
+}
+.js [data-reveal].is-visible .line-fill,
+.js [data-reveal].is-visible .line-fill-y {
+  transform: none;
+  transition: transform 1.8s var(--ease-out-expo) 0.2s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .js [data-reveal],
+  .js [data-reveal] .line-fill,
+  .js [data-reveal] .line-fill-y {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
 }

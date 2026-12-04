@@ -1,36 +1,49 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AXLGROW Technologies: corporate website
 
-## Getting Started
+Next.js 16 (App Router) · TypeScript · Tailwind CSS v4
 
-First, run the development server:
+## Getting started
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
+cp .env.example .env.local   # then fill in the values
+pnpm dev                     # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Production build: `pnpm build && pnpm start`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Enquiry form delivery
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Enquiries from `/contact` and from each service page are validated in the browser
+**and** on the server (`src/app/api/contact/route.ts`), then emailed to
+`CONTACT_TO_EMAIL`. Credentials live only in server-side environment variables.
 
-## Learn More
+| Provider | Variables | Notes |
+| --- | --- | --- |
+| **Resend** (preferred) | `RESEND_API_KEY`, `CONTACT_FROM_EMAIL` | Verify your domain in Resend to send from your own address. Without a verified domain Resend only delivers to the email that owns the Resend account. |
+| **SMTP** (e.g. Gmail) | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS` | For Gmail: `smtp.gmail.com`, port `465`, an [App Password](https://support.google.com/accounts/answer/185833) as `SMTP_PASS`. |
 
-To learn more about Next.js, take a look at the following resources:
+If no provider is configured, the form **does not pretend to succeed**: it shows
+an error and offers WhatsApp/email instead, and the server logs a configuration warning.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Spam protection: hidden honeypot field, minimum fill time and a per-instance rate
+limit (5 enquiries per 10 minutes per IP). For multi-instance hosting, replace
+`src/lib/rate-limit.ts` with a shared store such as Upstash Redis.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Where things live
 
-## Deploy on Vercel
+| Path | Purpose |
+| --- | --- |
+| `src/content/site.ts` | Company details, links, navigation, services |
+| `src/content/pages/*` | Page copy (About, service pages, FAQs) |
+| `src/components/ui` | Basic building blocks (Button, Container, Logo, …) |
+| `src/components/sections` | Reusable page sections (Hero, FAQ, CTA, …) |
+| `src/components/pages/*` | Page-specific sections |
+| `src/components/forms` | Contact form |
+| `src/lib` | Validation schema, email delivery, SEO helpers, OG images |
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Before launch
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Set `NEXT_PUBLIC_SITE_URL` to the live domain.
+- Configure an email provider and send a test enquiry.
+- Add real social profile URLs to `site.socials` (the footer only shows what's listed).
